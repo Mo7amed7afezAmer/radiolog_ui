@@ -10,6 +10,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { aiApi } from '@/lib/api';
 import { ReportNode } from '@/types';
 import { SAMPLE_PATIENTS } from '@/lib/data';
+import { SortableReportNodesContainer } from './SortableReportNodes';
 import s from '@/styles/workstation/ReportPanel.module.css';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -80,8 +81,6 @@ export function ReportPanel() {
   const [isBold, setIsBold] = useState(false);
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
-  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
-  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
 
@@ -265,18 +264,10 @@ export function ReportPanel() {
     finally { setIsCommandProcessing(false); }
   };
 
-  // ── Drag ─────────────────────────────────────────────────────────────────
-  const handleDrop = (e: React.DragEvent, targetIndex: number) => {
-    if (isSigned || draggedIndex === null || draggedIndex === targetIndex) {
-      setDraggedIndex(null); setDragOverIndex(null); return;
-    }
-    e.preventDefault();
-    const updated = [...nodes];
-    const [removed] = updated.splice(draggedIndex, 1);
-    updated.splice(targetIndex, 0, removed);
-    setNodes(updated);
+  // ── Drag & Drop (dnd-kit) ────────────────────────────────────────────────
+  const handleNodesReorder = (reorderedNodes: ReportNode[]) => {
+    setNodes(reorderedNodes);
     showFeedback('Sections reordered.', 'info');
-    setDraggedIndex(null); setDragOverIndex(null);
   };
 
   // ── Export ───────────────────────────────────────────────────────────────
@@ -460,110 +451,44 @@ export function ReportPanel() {
 
       {/* Nodes */}
       <div className={s.body}>
-        <div className={s.nodesList}>
-          {nodes.map((node, index) => {
-            const isFinding = !['technique','impression'].includes(node.name.toLowerCase());
-            const isAbnormal = !node.isNormal;
-            const isCommandActive = activeCommandId === node.id;
-            const isEditing = editingNodeId === node.id || isCommandActive;
+        <SortableReportNodesContainer
+          nodes={nodes}
+          isSigned={isSigned}
+          displayMode={displayMode}
+          reportStyle={reportStyle}
+          onNodesReorder={handleNodesReorder}
+          onNodeChange={handleNodeChange}
+          onDeleteNode={deleteNode}
+          onCommandToggle={(nodeId) => {
+            setActiveCommandId(activeCommandId === nodeId ? null : nodeId);
+            setCurrentCommand('');
+          }}
+          onEditingChange={setEditingNodeId}
+          activeCommandId={activeCommandId}
+          editingNodeId={editingNodeId}
+          onFocus={() => {}} // Optional: add focus handling if needed
+          getBullets={getBullets}
+          RichEditorComponent={RichEditor}
+        />
 
-            return (
-              <div key={node.id} id={`report-node-${node.id}`}
-                draggable={!isSigned}
-                onDragStart={(e) => { if (!isSigned) { setDraggedIndex(index); e.dataTransfer.effectAllowed = 'move'; } }}
-                onDragOver={(e) => { if (!isSigned) { e.preventDefault(); if (draggedIndex !== null && draggedIndex !== index) setDragOverIndex(index); } }}
-                onDragEnd={() => { setDraggedIndex(null); setDragOverIndex(null); }}
-                onDrop={(e) => handleDrop(e, index)}
-                className={[
-                  s.node,
-                  isAbnormal ? s.nodeAbnormal : '',
-                  draggedIndex === index ? s.nodeDragging : '',
-                  dragOverIndex === index && draggedIndex !== null && draggedIndex !== index ? s.nodeDragOver : '',
-                ].filter(Boolean).join(' ')}
-              >
-                {/* Drag handle */}
-                {!isSigned && <div className={s.dragHandle}><GripVertical size={13}/></div>}
-
-                {/* Header row */}
-                {!isFinding ? (
-                  <div className={s.structHeader}>
-                    <div className={s.structHeaderLeft}>
-                      <h3 className={s.sectionTitle}>{node.name.toUpperCase()}</h3>
-                      {isAbnormal && <span className={s.badgeAbnormal}>abnormal</span>}
-                    </div>
-                    {!isSigned && (
-                      <div className={s.nodeActions}>
-                        <button className={`${s.actionBtn} ${isCommandActive ? s.actionBtnActive : ''}`}
-                          onClick={() => { setActiveCommandId(isCommandActive ? null : node.id); setCurrentCommand(''); }}><Command size={11}/></button>
-                        <button className={`${s.actionBtn} ${s.actionBtnDanger}`} onClick={() => deleteNode(node.id, node.name)}><Trash2 size={11}/></button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  !isSigned && (
-                    <div className={s.findingActions}>
-                      <span className={s.findingName}>{node.name}</span>
-                      <button className={`${s.actionBtn} ${s.actionBtnSm} ${isCommandActive ? s.actionBtnActive : ''}`}
-                        onClick={() => { setActiveCommandId(isCommandActive ? null : node.id); setCurrentCommand(''); }}><Command size={10}/></button>
-                      <button className={`${s.actionBtn} ${s.actionBtnSm} ${s.actionBtnDanger}`} onClick={() => deleteNode(node.id, node.name)}><Trash2 size={10}/></button>
-                    </div>
-                  )
-                )}
-
-                {/* Content */}
-                {isFinding ? (
-                  isEditing && !isSigned ? (
-                    <RichEditor id={`editor-${node.id}`} value={node.text}
-                      onChange={(v) => handleNodeChange(node.id, v)}
-                      onBlur={() => setTimeout(() => setEditingNodeId(null), 200)}
-                      onFocus={() => setEditingNodeId(node.id)}
-                      style={reportStyle} placeholder={`Findings for ${node.name}...`}/>
-                  ) : (
-                    <div className={s.findingView} onClick={() => !isSigned && setEditingNodeId(node.id)}>
-                      {getBullets(node).map((b, bi) => (
-                        <div key={bi} className={s.bullet} style={reportStyle}>
-                          <span className={s.bulletDot}>•</span>
-                          <div>
-                            {displayMode === 'organ'
-                              ? <><strong className={s.bulletOrgan}>{node.name}:</strong><span className={s.bulletText} dangerouslySetInnerHTML={{ __html: '  ' + b.text }}/></>
-                              : <span className={s.bulletText} dangerouslySetInnerHTML={{ __html: b.text }}/>
-                            }
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )
-                ) : (
-                  <RichEditor id={`editor-${node.id}`} value={node.text}
-                    onChange={(v) => handleNodeChange(node.id, v)}
-                    disabled={isSigned}
-                    onFocus={() => setEditingNodeId(node.id)}
-                    style={{ ...reportStyle, marginTop: 4 }}
-                    placeholder={`Write ${node.name}...`}/>
-                )}
-
-                {/* Inline command */}
-                {isCommandActive && !isSigned && (
-                  <div className={s.commandBox}>
-                    <div className={s.commandLabel}><Command size={11}/> INLINE INSTRUCTION:</div>
-                    <div className={s.commandRow}>
-                      <input className={s.commandInput} value={currentCommand}
-                        onChange={(e) => setCurrentCommand(e.target.value)}
-                        placeholder="e.g. 'translate to Arabic', 'shorten to bullet', 'add 5mm detail'"
-                        onKeyDown={(e) => { if (e.key==='Enter') triggerCommand(node.id); if (e.key==='Escape') setActiveCommandId(null); }}/>
-                      <button className={s.commandRun}
-                        onClick={() => triggerCommand(node.id)}
-                        disabled={isCommandProcessing || !currentCommand.trim()}>
-                        {isCommandProcessing ? '...' : 'Run'}
-                      </button>
-                    </div>
-                    <p className={s.commandHint}>[Enter] dispatch · [Esc] cancel · Target: '{node.name}'</p>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        {/* Inline commands for each active node - rendered separately */}
+        {activeCommandId && (
+          <div className={s.commandBox}>
+            <div className={s.commandLabel}><Command size={11}/> INLINE INSTRUCTION:</div>
+            <div className={s.commandRow}>
+              <input className={s.commandInput} value={currentCommand}
+                onChange={(e) => setCurrentCommand(e.target.value)}
+                placeholder="e.g. 'translate to Arabic', 'shorten to bullet', 'add 5mm detail'"
+                onKeyDown={(e) => { if (e.key==='Enter') triggerCommand(activeCommandId); if (e.key==='Escape') setActiveCommandId(null); }}/>
+              <button className={s.commandRun}
+                onClick={() => triggerCommand(activeCommandId)}
+                disabled={isCommandProcessing || !currentCommand.trim()}>
+                {isCommandProcessing ? '...' : 'Run'}
+              </button>
+            </div>
+            {feedback && feedback.text && <div className={s.commandFb}>{feedback.text}</div>}
+          </div>
+        )}
 
         {/* Add section */}
         {!isSigned && (
