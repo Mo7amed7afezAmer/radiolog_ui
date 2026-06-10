@@ -7,10 +7,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  padding: 0 24px;
   z-index: 40;
   transition: background 0.25s, border-color 0.25s;
   backdrop-filter: blur(8px);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
 
 /* Left */
@@ -37,7 +38,7 @@
 
 /* Icon buttons */
 .iconBtn {
-  width: 32px; height: 32px;
+  width: 34px; height: 34px;
   border-radius: 8px;
   display: flex; align-items: center; justify-content: center;
   background: none;
@@ -46,8 +47,8 @@
   cursor: pointer;
   transition: all 0.15s;
 }
-.iconBtn:hover { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border); }
-.iconBtnActive { background: var(--accent-dim); color: var(--accent); border-color: rgba(200,149,108,0.2); }
+.iconBtn:hover { background: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border); transform: scale(1.02); }
+.iconBtnActive { background: var(--accent-dim); color: var(--accent); border-color: rgba(200,149,108,0.25); box-shadow: inset 0 0 0 1px rgba(200,149,108,0.15); }
 
 .divider { width: 1px; height: 20px; background: var(--border); margin: 0 6px; }
 

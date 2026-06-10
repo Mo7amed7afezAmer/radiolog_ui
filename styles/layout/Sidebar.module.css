@@ -4,10 +4,11 @@
   background: var(--sidebar-bg);
   border-right: 1px solid var(--sidebar-border);
   display: flex; flex-direction: column; align-items: center;
-  padding: 12px 0;
+  padding: 14px 0;
   position: fixed; left: 0; top: 0; z-index: 50;
   flex-shrink: 0;
-  transition: background 0.25s;
+  transition: background 0.25s, box-shadow 0.25s;
+  box-shadow: 1px 0 3px rgba(0,0,0,0.15);
 }
 .brand {
   margin-bottom: 14px; padding-bottom: 12px;
@@ -23,14 +24,14 @@
 }
 .nav { display: flex; flex-direction: column; gap: 2px; flex: 1; align-items: center; padding-top: 4px; }
 .navItem {
-  width: 36px; height: 36px; border-radius: 9px;
+  width: 38px; height: 38px; border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
   color: var(--sidebar-text); text-decoration: none;
-  transition: all 0.15s; border: none; background: none; cursor: pointer;
+  transition: all 0.2s; border: none; background: none; cursor: pointer;
   position: relative;
 }
-.navItem:hover { background: var(--sidebar-hover); color: var(--sidebar-active); }
-.navItemActive { background: rgba(200,149,108,0.15); color: var(--accent) !important; }
+.navItem:hover { background: var(--sidebar-hover); color: var(--sidebar-active); transform: scale(1.05); }
+.navItemActive { background: rgba(200,149,108,0.18); color: var(--accent) !important; box-shadow: inset 0 0 0 1px rgba(200,149,108,0.25); }
 .navItemPrimary {
   background: var(--accent); color: white !important; margin-bottom: 8px;
 }
