@@ -1,0 +1,56 @@
+.sidebar {
+  width: 56px;
+  height: 100vh;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 0;
+  position: fixed; left: 0; top: 0; z-index: 50;
+  flex-shrink: 0;
+  transition: background 0.25s;
+}
+.brand {
+  margin-bottom: 14px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--sidebar-border);
+  width: 100%; display: flex; justify-content: center;
+}
+.brandLogo {
+  width: 30px; height: 30px;
+  background: var(--accent);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px; color: white;
+}
+.nav { display: flex; flex-direction: column; gap: 2px; flex: 1; align-items: center; padding-top: 4px; }
+.navItem {
+  width: 36px; height: 36px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--sidebar-text); text-decoration: none;
+  transition: all 0.15s; border: none; background: none; cursor: pointer;
+  position: relative;
+}
+.navItem:hover { background: var(--sidebar-hover); color: var(--sidebar-active); }
+.navItemActive { background: rgba(200,149,108,0.15); color: var(--accent) !important; }
+.navItemPrimary {
+  background: var(--accent); color: white !important; margin-bottom: 8px;
+}
+.navItemPrimary:hover { background: var(--accent-hover); }
+.badge {
+  position: absolute; top: 3px; right: 3px;
+  width: 13px; height: 13px;
+  background: var(--danger); color: white;
+  border-radius: 50%; font-size: 7px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.bottom {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding-top: 10px; border-top: 1px solid var(--sidebar-border); width: 100%;
+}
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #7060a8);
+  color: white; font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer; transition: transform 0.15s;
+}
+.avatar:hover { transform: scale(1.06); }

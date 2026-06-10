@@ -1,0 +1,138 @@
+.page { min-height: 100vh; background: var(--bg-base); }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.btnBack {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.15s;
+}
+.btnBack:hover { color: var(--text-primary); }
+.toolbarRight { display: flex; align-items: center; gap: 8px; }
+.statusBadge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 3px 9px;
+  border-radius: 5px;
+  text-transform: uppercase;
+}
+.btnSign {
+  padding: 7px 16px;
+  background: var(--accent);
+  border: none;
+  border-radius: 7px;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btnSign:hover { background: var(--accent-hover); }
+.btnDelete {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s;
+}
+.btnDelete:hover { border-color: var(--danger); color: var(--danger); }
+
+.patientHeader {
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+.patientName {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.metaRow { display: flex; gap: 14px; flex-wrap: wrap; }
+.meta { font-size: 12px; color: var(--text-muted); }
+
+.body { max-width: 800px; margin: 0 auto; padding: 40px 32px; }
+.sections { display: flex; flex-direction: column; gap: 24px; margin-bottom: 48px; }
+.sectionTitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sectionTitleAbnormal { color: var(--danger); }
+.abnormalFlag {
+  font-size: 9px;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--danger);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+.sectionContent {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+.signature {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.sigLabel { font-size: 11px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+.sigName { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; }
+.sigTitle { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.sigDate { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.sigMeta { font-size: 10px; color: var(--text-muted); margin-bottom: 2px; }
+.sigRight { text-align: right; }
+.vaultBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--success);
+  margin-bottom: 4px;
+}
+.loadingWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+.loadingRing {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
